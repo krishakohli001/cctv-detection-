@@ -1,0 +1,41 @@
+device: 0                 # CUDA device on the Jetson; use "cpu" on a laptop
+target_fps: 5             # frames analysed per second per camera
+imgsz: 960
+conf: 0.35
+tracker: bytetrack.yaml
+alerts_dir: alerts
+cooldown_s: 120           # same alert for the same object is not repeated within this time
+
+models:
+  scene: yolo11s-seg.pt   # DEMO: pretrained COCO, detects PERSON only. Replace with models/scene.engine after training.
+  damage: null            # set to models/damage.engine after training Model B
+
+class_map:                # which model class names mean which role
+  person: [person]
+  parcel: [parcel]
+  stack: [stack]
+  pallet: [pallet]
+  forklift: [forklift]
+
+rules:
+  grace_s: 2.0            # forgive short detection gaps
+  min_presence_s: 3
+  stack: {max_height_m: 1.8, max_lean_deg: 5, hold_s: 10, clearance_overlap: 0.2}
+
+damage:
+  min_box_px: 200         # skip parcels too small/far to judge
+  check_every_s: 1.0
+  window: 8
+  votes_needed: 4         # damage must be seen in 4 of the last 8 checks
+  imgsz: 640
+  conf: 0.4
+
+cameras:
+  - id: cam01
+    source: rtsp://USER:PASS@192.168.1.10:554/stream2   # use the low-res substream
+    height_calibration: [[400, 120.0], [900, 240.0]]    # [image row, pixels per metre] from a known-height pole
+    zones:                                              # pixel polygons, drawn once per camera
+      - {name: cage1, type: restricted, allowed_hours: ["06:00", "22:00"], dwell_seconds: 120,
+         polygon: [[100,200],[600,200],[600,700],[100,700]]}
+      - {name: exit_aisle, type: clearance,
+         polygon: [[700,500],[1200,500],[1200,900],[700,900]]}

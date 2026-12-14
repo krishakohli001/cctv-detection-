@@ -1,0 +1,5 @@
+path: /path/to/damage_dataset    # parcel crops with box labels; split by consignment, not by image
+train: images/train
+val: images/val
+test: images/test
+names: {0: dent_crush, 1: torn, 2: punctured, 3: open_packaging, 4: wet_stained, 5: corner_damage}

@@ -1,0 +1,5 @@
+path: /path/to/scene_dataset     # images/{train,val,test}, labels/{train,val,test} (segmentation polygons)
+train: images/train
+val: images/val
+test: images/test
+names: {0: person, 1: parcel, 2: pallet, 3: stack, 4: forklift}
